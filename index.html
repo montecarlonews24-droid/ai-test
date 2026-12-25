@@ -3,430 +3,391 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#F6F3F5" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#171015" media="(prefers-color-scheme:dark)">
 <title>Local AI</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
+/* fonts live in the repo so the app looks the same with no internet */
+@font-face{font-family:"Plex Arabic";font-weight:400;font-display:swap;src:url(vendor/fonts/plex-arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Plex Arabic";font-weight:400;font-display:swap;src:url(vendor/fonts/plex-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-204E,U+2050-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Plex Arabic";font-weight:500;font-display:swap;src:url(vendor/fonts/plex-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Plex Arabic";font-weight:500;font-display:swap;src:url(vendor/fonts/plex-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-204E,U+2050-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Plex Arabic";font-weight:600;font-display:swap;src:url(vendor/fonts/plex-arabic-600.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Plex Arabic";font-weight:600;font-display:swap;src:url(vendor/fonts/plex-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-204E,U+2050-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Kufi";font-weight:500;font-display:swap;src:url(vendor/fonts/kufi-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Kufi";font-weight:500;font-display:swap;src:url(vendor/fonts/kufi-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-204E,U+2050-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 :root{
-  --paper:#EDF0F3;
-  --card:#FFFFFF;
-  --ink:#141E28;
-  --ink-soft:#5A6B7A;
-  --line:#D3DAE1;
-  --signal:#1B44E8;
-  --signal-soft:#E8ECFD;
-  --live:#0C6E48;
-  --live-bg:#E2F3EB;
-  --warn:#8A5A05;
-  --fail:#A82820;
-  --sans:"IBM Plex Sans Arabic",system-ui,"Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light dark;
+  --paper:#F6F3F5; --card:#FFFFFF; --sunk:#EDE7EB;
+  --ink:#26161F; --ink-soft:#75616C; --line:#E3DAE0;
+  --signal:#9B1B45; --on-signal:#FFFFFF; --signal-soft:#F5E4EB;
+  --live:#1F6B4F; --live-bg:#E1F0E9; --busy:#C07A12; --fail:#A83A14;
+  --lift:0 1px 2px rgba(38,22,31,.05),0 6px 20px rgba(38,22,31,.06);
+  --sans:"Plex Arabic",system-ui,"Segoe UI",sans-serif;
+  --kufi:"Kufi","Plex Arabic",system-ui,sans-serif;
+  --mono:ui-monospace,"Roboto Mono",Menlo,monospace;
 }
+@media (prefers-color-scheme:dark){:root{
+  --paper:#171015; --card:#221920; --sunk:#2B2028;
+  --ink:#F2EAEE; --ink-soft:#AF9DA7; --line:#3A2C35;
+  --signal:#DB6A8D; --on-signal:#2C0716; --signal-soft:#3B1E2A;
+  --live:#74CBA6; --live-bg:#1C3329; --busy:#E9AE55; --fail:#F29468;
+  --lift:0 1px 2px rgba(0,0,0,.3);
+}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0;padding:0;overscroll-behavior:none}
 body{
   background:var(--paper);color:var(--ink);
-  font-family:var(--sans);font-size:15px;line-height:1.6;
-  display:flex;flex-direction:column;
-  -webkit-text-size-adjust:100%;
+  font-family:var(--sans);font-size:16px;line-height:1.7;
+  display:flex;flex-direction:column;-webkit-text-size-adjust:100%;
 }
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
 
-/* ---------- device strip (signature) ---------- */
+/* ---------- the mark: a phone with a seed inside. The seed's colour is the app's status. ---------- */
+.mark{
+  --seed:var(--ink-soft);
+  width:22px;height:32px;border:1.8px solid var(--ink);border-radius:7px;
+  display:grid;place-items:center;flex:none;
+}
+.mark i{width:8px;height:8px;border-radius:50%;background:var(--seed);transition:background .3s}
+.mark.ready{--seed:var(--live)} .mark.busy{--seed:var(--busy)} .mark.err{--seed:var(--fail)}
+.mark.busy i{animation:breathe 1.3s ease-in-out infinite}
+.mark.big{width:44px;height:64px;border-width:2.5px;border-radius:13px;--seed:var(--signal)}
+.mark.big i{width:16px;height:16px}
+@keyframes breathe{50%{transform:scale(1.55)}}
+
+/* ---------- top bar ---------- */
 .device{
-  background:var(--ink);color:#fff;
-  padding:9px 14px;
-  display:flex;align-items:center;gap:10px;
-  font-family:var(--mono);font-size:11px;
-  direction:ltr;
-  flex:0 0 auto;
+  flex:none;display:flex;align-items:center;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 18px 10px;border-bottom:1px solid var(--line);
 }
-.pulse{
-  width:7px;height:7px;border-radius:50%;
-  background:#4A5764;flex:0 0 auto;
+.device .id{flex:1;min-width:0;line-height:1.35}
+.device .name{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.device .metric{display:block;font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.iconbtn{
+  flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink-soft);
+  display:grid;place-items:center;
 }
-.pulse.ready{background:#3DDC91;box-shadow:0 0 0 0 rgba(61,220,145,.6);animation:halo 2.4s infinite}
-.pulse.busy{background:#FFC14D;animation:halo 1s infinite}
-.pulse.err{background:#FF6B5E}
-@keyframes halo{70%{box-shadow:0 0 0 7px rgba(61,220,145,0)}100%{box-shadow:0 0 0 0 rgba(61,220,145,0)}}
-@media (prefers-reduced-motion:reduce){.pulse{animation:none!important}}
-.device .name{font-weight:600;letter-spacing:.02em}
-.device .spacer{flex:1}
-.device .metric{color:#93A1AE;white-space:nowrap}
-.device .gear{
-  background:none;border:0;color:#93A1AE;padding:2px 4px;
-  font-size:15px;cursor:pointer;line-height:1;
-}
+.iconbtn:active{background:var(--sunk)}
+.device .gear{margin-inline-end:-10px}
 
 /* ---------- setup ---------- */
 .stage{flex:1;overflow-y:auto;overscroll-behavior:contain}
-.setup{padding:26px 18px 40px;max-width:560px;margin:0 auto}
-.setup h1{font-size:23px;margin:0 0 8px;font-weight:700;line-height:1.35}
-.setup .lede{color:var(--ink-soft);font-size:14px;margin:0 0 22px}
+.setup{padding:36px 20px 0;max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.setup h1{font-family:var(--kufi);font-weight:500;font-size:34px;line-height:1.35;margin:20px 0 8px;text-wrap:balance}
+.setup .lede{color:var(--ink-soft);margin:0 0 30px;max-width:36ch}
+.setup h2{font-size:14px;font-weight:600;margin:0 0 10px}
+.models{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}
 .opt{
-  background:var(--card);border:1px solid var(--line);border-radius:13px;
-  padding:15px;margin-bottom:11px;cursor:pointer;
-  display:block;
+  width:100%;text-align:start;background:none;border:0;padding:14px 16px;
+  display:grid;grid-template-columns:20px 1fr auto;column-gap:13px;align-items:center;
 }
-.opt[data-sel="1"]{border-color:var(--signal);background:var(--signal-soft)}
-.opt .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.opt .mname{font-weight:600;font-size:15px}
-.opt .msize{font-family:var(--mono);font-size:11px;color:var(--ink-soft);direction:ltr}
-.opt .mdesc{font-size:13px;color:var(--ink-soft);margin-top:5px}
-.note{
-  font-size:13px;color:var(--ink-soft);
-  background:var(--card);border:1px solid var(--line);
-  border-radius:11px;padding:13px;margin:16px 0 20px;
-}
-.note b{color:var(--ink)}
-
+.opt+.opt{border-top:1px solid var(--line)}
+.opt:focus-visible{outline-offset:-3px;border-radius:18px}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:1.7px solid var(--ink-soft);display:grid;place-items:center}
+.opt[data-sel="1"] .dot{border-color:var(--signal)}
+.opt[data-sel="1"] .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--signal)}
+.opt[data-sel="1"]{background:var(--signal-soft)}
+.opt .mname{font-weight:600;font-size:15.5px}
+.opt .msize{font-size:13px;color:var(--ink-soft);direction:ltr;font-variant-numeric:tabular-nums}
+.opt .mdesc{grid-column:2/-1;font-size:13.5px;line-height:1.6;color:var(--ink-soft)}
+.tag,.opt .saved{font-size:12px;font-weight:500;border-radius:99px;padding:1px 9px;margin-inline-start:7px;white-space:nowrap}
+.tag{color:var(--signal);background:var(--signal-soft)}
+.opt[data-sel="1"] .tag{background:var(--card)}
+.opt .saved{color:var(--live);background:var(--live-bg)}
+.heavy summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:12px 4px;min-height:44px;color:var(--ink-soft);font-size:14.5px;cursor:pointer}
+.heavy summary::-webkit-details-marker{display:none}
+.heavy summary .ic{transition:transform .2s}
+.heavy[open] summary .ic{transform:rotate(180deg)}
+.note{font-size:13.5px;color:var(--ink-soft);margin:10px 4px 18px}
+.go{position:sticky;bottom:0;margin:auto -20px 0;padding:14px 20px calc(16px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
 button.primary{
-  width:100%;font-family:var(--sans);font-size:15px;font-weight:600;
-  padding:15px;border-radius:12px;border:0;
-  background:var(--signal);color:#fff;cursor:pointer;
+  width:100%;min-height:52px;font-size:16px;font-weight:600;border:0;border-radius:16px;
+  background:var(--signal);color:var(--on-signal);
 }
-button.primary:disabled{background:#A9B4C2;cursor:default}
-button:focus-visible{outline:3px solid #A9BCFF;outline-offset:2px}
+button.primary:active{filter:brightness(.92)}
+button.primary:disabled{opacity:.45;cursor:default}
 
-/* progress */
-.prog{margin-top:20px;display:none}
+/* while loading, only the progress is on screen */
+.setup.loading>:not(.prog){display:none}
+.setup.loading{justify-content:center;padding-bottom:60px}
+.prog{display:none;margin:0 0 16px}
 .prog.on{display:block}
-.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--signal);transition:width .3s}
-.prog .txt{
-  font-family:var(--mono);font-size:11px;color:var(--ink-soft);
-  margin-top:9px;text-align:start;word-break:break-word;
-}
-/* while loading, show only the progress — it used to sit below the whole model list */
-.setup.loading .opt,.setup.loading #loadBtn{display:none}
-.opt .saved{font-size:11px;color:var(--live);background:var(--live-bg);border-radius:6px;padding:1px 7px;margin-inline-start:7px;font-weight:500}
+.prog .pct,.prog .bar,.prog .wait{display:none}
+.setup.loading .pct{display:block;font-family:var(--kufi);font-weight:500;font-size:76px;line-height:1.1;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.setup.loading .bar{display:block;height:4px;background:var(--sunk);border-radius:4px;overflow:hidden;margin:18px 0 14px}
+.bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--signal);transition:width .3s}
+.prog .txt{word-break:break-word;font-weight:500}
+.prog .txt.bad{color:var(--fail);font-size:14.5px;margin-bottom:0}
+.setup.loading .wait{display:block;font-size:14px;color:var(--ink-soft);margin:4px 0 0}
 
 /* ---------- chat ---------- */
-.thread{padding:16px 14px 8px;max-width:720px;margin:0 auto}
-.msg{margin-bottom:16px;display:flex;flex-direction:column}
-.msg .who{
-  font-family:var(--mono);font-size:10px;letter-spacing:.1em;
-  color:var(--ink-soft);margin-bottom:5px;direction:ltr;
-}
-.msg .body{
-  padding:12px 14px;border-radius:13px;
-  white-space:pre-wrap;word-wrap:break-word;max-width:100%;
-  unicode-bidi:plaintext;text-align:start;font-size:15px;
-}
-.msg .body code{font-family:var(--mono);font-size:.9em;background:var(--paper);border-radius:5px;padding:1px 5px;direction:ltr;unicode-bidi:isolate}
-.msg .body pre.code{font-family:var(--mono);font-size:12px;line-height:1.55;white-space:pre;overflow-x:auto;direction:ltr;text-align:left;
-  unicode-bidi:isolate;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px;margin:6px 0}
-.msg.user{align-items:flex-start}
-.msg.user .body{background:var(--signal);color:#fff;border-bottom-right-radius:4px}
-.msg.ai{align-items:flex-start}
-.msg.ai .body{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
-.msg .foot{
-  font-family:var(--mono);font-size:10px;color:var(--ink-soft);
-  margin-top:5px;unicode-bidi:plaintext;
-}
-.caret{display:inline-block;width:7px;height:15px;background:var(--ink);vertical-align:-2px;animation:blink .9s step-end infinite}
-@keyframes blink{50%{opacity:0}}
-.empty{text-align:center;color:var(--ink-soft);font-size:14px;padding:44px 20px}
+.thread{padding:24px 20px 12px;max-width:720px;margin:0 auto}
+.msg{margin-bottom:26px;display:flex;flex-direction:column;align-items:flex-start}
+.msg .who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.msg .body{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;unicode-bidi:plaintext;text-align:start}
+.msg.user .body{background:var(--signal-soft);border-radius:20px 5px 20px 20px;padding:10px 16px;max-width:88%}
+.msg.ai .body{width:100%}
+.msg .foot{font-size:12.5px;color:var(--ink-soft);margin-top:6px;unicode-bidi:plaintext}
+.msg .foot:empty{display:none}
+.msg .body code{font-family:var(--mono);font-size:.87em;background:var(--sunk);border-radius:6px;padding:1px 6px;direction:ltr;unicode-bidi:isolate}
+.msg .body pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;direction:ltr;text-align:left;unicode-bidi:isolate;
+  background:var(--sunk);border-radius:12px;padding:12px;margin:8px 0;overflow:auto}
+.msg .body pre.code{white-space:pre}
+.afinal,.alive{white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}
+.alive.code{font-family:var(--mono);font-size:12.5px;line-height:1.6;direction:ltr;text-align:left;color:var(--ink-soft);
+  background:var(--sunk);border-radius:12px;padding:12px;max-height:200px;overflow:auto}
+.dots{display:inline-flex;gap:6px;padding:9px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--signal);animation:wait 1.2s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.16s}.dots i:nth-child(3){animation-delay:.32s}
+@keyframes wait{0%,70%,100%{opacity:.25}35%{opacity:1}}
+.empty{padding:9vh 0 0}
+.empty h2{font-family:var(--kufi);font-weight:500;font-size:30px;line-height:1.4;margin:20px 0 4px}
+.empty p{margin:0;color:var(--ink-soft);max-width:34ch}
+
+/* what the assistant did on the way to the answer: one quiet line, opens on tap */
+.astep{margin:0 0 8px;white-space:normal}
+.astep summary{list-style:none;display:inline-flex;align-items:center;gap:7px;min-height:36px;font-size:14px;color:var(--ink-soft);cursor:pointer}
+.astep summary::-webkit-details-marker{display:none}
+.astep summary .ic{width:16px;height:16px;transition:transform .2s}
+.astep[open] summary .ic{transform:rotate(180deg)}
+.astep .athink{font-size:14px;color:var(--ink-soft)}
+.astep pre{white-space:pre-wrap;max-height:220px}
+
+/* files */
+.afile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 6px;margin:0 0 12px;white-space:normal}
+.afile .fn{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.afile .fn .ic{color:var(--signal)}
+.afile .fn bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.afile .fd{font-size:12.5px;font-weight:400;color:var(--ink-soft);margin-inline-start:auto;flex:none}
+.afile .acts{display:flex;gap:2px;margin:4px -8px 0;flex-wrap:wrap}
+.afile .acts button{border:0;background:none;border-radius:10px;padding:0 10px;min-height:42px;font-size:14px;font-weight:500;color:var(--signal)}
+.afile .acts button:active{background:var(--signal-soft)}
+.afile .acts .del{color:var(--fail);margin-inline-start:auto}
 
 /* ---------- composer ---------- */
-.composer{
-  flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);
-  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-  display:flex;gap:9px;align-items:flex-end;
-}
-.composer textarea{
-  flex:1;resize:none;font-family:var(--sans);font-size:16px;
-  border:1px solid var(--line);border-radius:12px;
-  padding:11px 13px;max-height:130px;min-height:46px;
-  text-align:start;background:var(--paper);color:var(--ink);
-}
-textarea:placeholder-shown{direction:rtl}
-.composer[hidden]{display:none}
-.composer textarea:focus{outline:none;border-color:var(--signal)}
-.send{
-  flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:0;
-  background:var(--signal);color:#fff;font-size:19px;cursor:pointer;
-  display:grid;place-items:center;
-}
-.attach{
-  flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);
-  background:var(--paper);color:var(--ink);font-size:20px;cursor:pointer;display:grid;place-items:center;
-}
-.attachbar{flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);padding:8px 12px 0;
-  display:flex;align-items:center;gap:8px}
-.attachbar[hidden]{display:none}
-.attachbar .chip{flex:1;display:flex;align-items:center;gap:8px;background:var(--signal-soft);border:1px solid var(--signal);
-  border-radius:10px;padding:7px 10px;font-family:var(--mono);font-size:12px;direction:ltr;text-align:left;min-width:0}
-.attachbar .chip span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.attachbar .chip button{flex:none;border:none;background:none;color:var(--fail);font-size:16px;cursor:pointer}
-.quickbar{flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);padding:8px 12px 0;
-  display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.quickbar[hidden]{display:none}
+.quickbar{flex:none;display:flex;gap:8px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}
 .quickbar::-webkit-scrollbar{display:none}
-.quickbar button{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:20px;
-  padding:7px 13px;font-family:var(--sans);font-size:13px;cursor:pointer;white-space:nowrap}
-.filelib .afile{margin-bottom:7px}
-.filelib .afile .fd{display:block;font-size:10px;color:var(--ink-soft)}
-.afile button.del{color:var(--fail)}
-.send:disabled{background:#A9B4C2}
-.send.stop{background:var(--fail)}
+.quickbar button{flex:none;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;
+  background:none;font-size:14px;white-space:nowrap}
+.quickbar button:active{background:var(--sunk)}
+.quickbar .ic{width:17px;height:17px;color:var(--signal)}
+.attachbar{flex:none;padding:0 16px 8px}
+.attachbar .chip{display:flex;align-items:center;gap:8px;background:var(--signal-soft);border-radius:14px;padding:2px 14px;font-size:14px;min-width:0}
+.attachbar .chip span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attachbar .chip .iconbtn{margin-inline-end:-12px}
+.composer{
+  flex:none;display:flex;align-items:flex-end;gap:2px;padding:5px;
+  margin:0 12px calc(12px + env(safe-area-inset-bottom));
+  background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--lift);
+}
+.composer:focus-within{border-color:var(--signal)}
+.composer textarea{flex:1;min-width:0;resize:none;border:0;background:none;outline:none;font-size:16px;line-height:24px;padding:10px 4px;max-height:130px;height:44px;text-align:start}
+textarea:placeholder-shown{direction:rtl}
+textarea::placeholder,input::placeholder{color:var(--ink-soft);opacity:1}
+.send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--signal);color:var(--on-signal);display:grid;place-items:center}
+.send .s-stop,.send.stop .s-go{display:none}
+.send.stop .s-stop{display:block}
+.send.stop{background:var(--ink);color:var(--paper)}
 
 /* ---------- settings ---------- */
-.scrim{
-  position:fixed;inset:0;background:rgba(20,30,40,.5);
-  display:none;z-index:20;
-}
-.scrim.on{display:block}
+.scrim{position:fixed;inset:0;background:rgba(23,12,19,.5);opacity:0;pointer-events:none;transition:opacity .24s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
 .sheet{
-  position:fixed;inset-inline:0;bottom:0;z-index:21;
-  background:var(--card);border-radius:17px 17px 0 0;
-  padding:20px 18px calc(20px + env(safe-area-inset-bottom));
-  max-height:88vh;overflow-y:auto;
-  transform:translateY(100%);transition:transform .24s ease;
+  position:fixed;inset-inline:0;bottom:0;z-index:21;max-width:620px;margin:0 auto;
+  background:var(--paper);border-radius:26px 26px 0 0;max-height:90vh;display:flex;flex-direction:column;
+  transform:translateY(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;
 }
-.sheet.on{transform:none}
-.sheet h2{font-size:17px;margin:0 0 4px}
-.sheet .hint{font-size:13px;color:var(--ink-soft);margin:0 0 16px}
-.field{margin-bottom:17px}
-.field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
-.field .sub{font-size:12.5px;color:var(--ink-soft);margin-bottom:7px}
-.field textarea{
-  width:100%;min-height:110px;resize:vertical;
-  font-family:var(--mono);font-size:13px;line-height:1.55;
-  border:1px solid var(--line);border-radius:11px;padding:11px;
-  text-align:start;background:var(--paper);color:var(--ink);
-}
-.field input[type=range]{width:100%;accent-color:var(--signal)}
-.rowline{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);direction:ltr}
-.ghostbtn{
-  width:100%;padding:13px;border-radius:11px;
-  border:1px solid var(--line);background:transparent;
-  font-family:var(--sans);font-size:14.5px;color:var(--ink);cursor:pointer;
-  margin-bottom:9px;
-}
-.ghostbtn.danger{color:var(--fail);border-color:#F0C9C5}
-.ghostbtn.slim{padding:10px;font-size:13.5px;margin-bottom:7px}
+.sheet.on{transform:none;visibility:visible}
+.sheet .shead{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 20px 8px}
+.sheet h2{font-family:var(--kufi);font-weight:500;font-size:25px;margin:0}
+.sheet .shead button{border:0;background:none;color:var(--signal);font-weight:600;min-height:44px;padding:0 10px;margin-inline-end:-10px}
+.sheet .sbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 20px calc(24px + env(safe-area-inset-bottom))}
+.field{padding:18px 0;border-top:1px solid var(--line)}
+.field:first-child{border-top:0;padding-top:6px}
+.field>label,.field .ftitle{display:block;font-weight:600}
+.field .sub{font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:10px}
+.field textarea,.field input[type=text]{width:100%;font-size:16px;line-height:1.6;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card);text-align:start}
+.field textarea{min-height:130px;resize:vertical;font-size:15px;display:block}
+.field #docText{min-height:84px;margin:8px 0}
+.field textarea:focus,.field input[type=text]:focus{outline:none;border-color:var(--signal)}
+.field input[type=range]{width:100%;height:32px;accent-color:var(--signal);display:block}
+.rowline{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.rowline #tempVal{color:var(--ink);font-weight:600}
+.field>.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer}
+.toggle b{font-weight:600}
+.toggle input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:99px;background:var(--ink-soft);position:relative;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:var(--card);transition:inset-inline-start .2s}
+.toggle input:checked{background:var(--signal)}
+.toggle input:checked::after{inset-inline-start:23px}
+.two{display:flex;gap:8px}
+.ghostbtn{flex:1;width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:none;font-size:15px;font-weight:500}
+.ghostbtn:active{background:var(--sunk)}
+.ragstat{display:block;font-size:13px;color:var(--ink-soft);margin-top:12px}
+.doclist .docrow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);min-height:48px}
+.docrow .dn{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.docrow .dt{font-size:13px;color:var(--ink-soft);flex:none}
+.docrow .dx{margin-inline-end:-10px;font-size:20px}
+.docempty{font-size:14px;color:var(--ink-soft)}
+.list{border-top:1px solid var(--line);padding-top:8px}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;border:0;background:none;text-align:start;font-weight:500}
+.list button .ic{color:var(--ink-soft)}
+.list .danger,.list .danger .ic{color:var(--fail)}
 
-/* ---------- docs (RAG) ---------- */
-.field input[type=text]{
-  width:100%;font-family:var(--sans);font-size:14px;
-  border:1px solid var(--line);border-radius:10px;padding:10px 11px;
-  background:var(--paper);color:var(--ink);margin-bottom:7px;
-}
-.toggle{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
-.toggle input{width:17px;height:17px;accent-color:var(--signal)}
-.ragstat{font-family:var(--mono);font-size:11px;color:var(--ink-soft);direction:ltr}
-.doclist{margin-top:9px;display:flex;flex-direction:column;gap:6px}
-.docrow{
-  display:flex;align-items:center;gap:9px;
-  border:1px solid var(--line);border-radius:10px;
-  padding:9px 11px;background:var(--paper);
-}
-.docrow .dn{flex:1;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.docrow .dt{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);direction:ltr;flex:0 0 auto}
-.docrow .dx{
-  background:none;border:0;color:var(--fail);font-size:16px;
-  cursor:pointer;padding:0 3px;line-height:1;flex:0 0 auto;
-}
-.docempty{font-size:12.5px;color:var(--ink-soft);padding:3px 1px}
-/* ---------- agent mode ---------- */
-.msg .body .astep{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:var(--paper)}
-.astep .ahead{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);direction:ltr;text-align:left;margin-bottom:4px}
-.astep .athink{font-size:13px;color:var(--ink-soft);margin-bottom:4px;white-space:pre-wrap}
-.astep details{margin:2px 0}
-.astep summary{font-size:12.5px;color:var(--signal);cursor:pointer}
-.astep pre,.alive{font-family:var(--mono);font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word;
-  direction:ltr;text-align:left;margin:4px 0 0;max-height:220px;overflow:auto;background:var(--card);
-  border:1px solid var(--line);border-radius:8px;padding:7px}
-.alive{color:var(--ink-soft)}
-.afinal{white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}
-.afile{display:flex;align-items:center;gap:8px;border:1px solid var(--signal);background:var(--signal-soft);
-  border-radius:10px;padding:8px 10px;margin:0 0 8px}
-.afile .fn{flex:1;font-family:var(--mono);font-size:12px;direction:ltr;text-align:left;word-break:break-all}
-.afile button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;
-  padding:6px 10px;font-family:var(--sans);font-size:12.5px;cursor:pointer}
-.preview{position:fixed;inset:0;z-index:50;background:rgba(10,15,25,.6);display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
-.preview .pbar{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:14px;margin-bottom:8px}
-.preview .pbar button{border:none;background:#fff;color:#141E28;border-radius:9px;padding:8px 16px;font-family:var(--sans);font-size:14px}
-.preview iframe{flex:1;width:100%;border:none;border-radius:12px;background:#fff}
+.preview{position:fixed;inset:0;z-index:50;background:var(--paper);display:flex;flex-direction:column}
+.preview .pbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 6px) 20px 6px;font-weight:600;border-bottom:1px solid var(--line)}
+.preview .pbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview .pbar button{flex:none;border:0;background:none;color:var(--signal);font-weight:600;min-height:44px;padding:0 10px;margin-inline-end:-10px}
+.preview iframe{flex:1;width:100%;border:0;background:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<div class="device">
-  <span class="pulse" id="pulse"></span>
-  <span class="name" id="dName">NOT LOADED</span>
-  <span class="spacer"></span>
-  <span class="metric" id="dMetric"></span>
-  <button class="gear" id="gear" aria-label="الإعدادات" hidden>&#9881;</button>
-</div>
+<header class="device">
+  <span class="mark" id="pulse"><i></i></span>
+  <span class="id">
+    <span class="name" id="dName">مساعدك</span>
+    <span class="metric" id="dMetric">ما في نموذج شغّال</span>
+  </span>
+  <button class="iconbtn gear" id="gear" aria-label="الإعدادات" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+</header>
 
 <div class="stage" id="stage">
 
   <!-- setup -->
   <section class="setup" id="setup">
+    <span class="mark big"><i></i></span>
     <h1>مساعد يشتغل على جهازك</h1>
-    <p class="lede">النموذج بينزل مرة وحدة وبينحفظ على الجهاز. بعدها بيشتغل بدون إنترنت وبدون أي API.</p>
+    <p class="lede">بينزل مرة وحدة وبينحفظ عندك. بعدها بيشتغل بدون إنترنت، وحكيك ما بيطلع من الموبايل.</p>
 
-    <div class="opt" data-model="Llama-3.2-1B-Instruct-q4f16_1-MLC">
-      <div class="top">
-        <span class="mname">Llama 3.2 — 1B</span>
-        <span class="msize">~880 MB</span>
+    <h2>اختر النموذج</h2>
+    <div class="models">
+        <button type="button" class="opt" data-model="Qwen2.5-1.5B-Instruct-q4f16_1-MLC" data-name="Qwen 2.5 — 1.5B">
+          <span class="dot"></span><span class="mname">Qwen 2.5 — 1.5B<span class="tag">ابدأ فيه</span></span><span class="msize">1.6 GB</span>
+          <span class="mdesc">الأفضل بالعربي بين النماذج الصغيرة.</span>
+        </button>
+        <button type="button" class="opt" data-model="Llama-3.2-1B-Instruct-q4f16_1-MLC" data-name="Llama 3.2 — 1B">
+          <span class="dot"></span><span class="mname">Llama 3.2 — 1B</span><span class="msize">880 MB</span>
+          <span class="mdesc">الأسرع. منطقه ضعيف، وبيكفي للأسئلة البسيطة.</span>
+        </button>
+        <button type="button" class="opt" data-model="Qwen3-1.7B-q4f16_1-MLC" data-name="Qwen 3 — 1.7B">
+          <span class="dot"></span><span class="mname">Qwen 3 — 1.7B<span class="tag">تجريبي</span></span><span class="msize">2 GB</span>
+          <span class="mdesc">أحدث وأقوى بالفهم واتباع التعليمات.</span>
+        </button>
+        <button type="button" class="opt" data-model="gemma-2-2b-it-q4f16_1-MLC" data-name="Gemma 2 — 2B">
+          <span class="dot"></span><span class="mname">Gemma 2 — 2B<span class="tag">تجريبي</span></span><span class="msize">1.9 GB</span>
+          <span class="mdesc">من Google. صياغته حلوة، وأبطأ شوي.</span>
+        </button>
+        <button type="button" class="opt" data-model="Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC" data-name="Qwen 2.5 Coder — 1.5B">
+          <span class="dot"></span><span class="mname">Qwen 2.5 Coder — 1.5B</span><span class="msize">1.6 GB</span>
+          <span class="mdesc">للبرمجة. أضعف بالحكي العام.</span>
+        </button>
+    </div>
+    <details class="heavy" id="heavy">
+      <summary>نماذج أكبر، أذكى وأبطأ <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="models">
+        <button type="button" class="opt" data-model="Qwen2.5-3B-Instruct-q4f16_1-MLC" data-name="Qwen 2.5 — 3B">
+          <span class="dot"></span><span class="mname">Qwen 2.5 — 3B</span><span class="msize">2.5 GB</span>
+          <span class="mdesc">أذكى من الصغار. متوقع أقل من كلمة بالثانية على جهازك.</span>
+        </button>
+        <button type="button" class="opt" data-model="Llama-3.2-3B-Instruct-q4f16_1-MLC" data-name="Llama 3.2 — 3B">
+          <span class="dot"></span><span class="mname">Llama 3.2 — 3B</span><span class="msize">2.3 GB</span>
+          <span class="mdesc">أفضل من Llama 1B بوضوح، وعادةً أضعف من Qwen 3B.</span>
+        </button>
+        <button type="button" class="opt" data-model="Qwen3-4B-q4f16_1-MLC" data-name="Qwen 3 — 4B">
+          <span class="dot"></span><span class="mname">Qwen 3 — 4B<span class="tag">تجريبي</span></span><span class="msize">3.4 GB</span>
+          <span class="mdesc">أقوى بالفهم. الرد ممكن ياخذ عدة دقائق.</span>
+        </button>
+        <button type="button" class="opt" data-model="Llama-3.1-8B-Instruct-q4f16_1-MLC" data-name="Llama 3.1 — 8B">
+          <span class="dot"></span><span class="mname">Llama 3.1 — 8B<span class="tag">تجريبي</span></span><span class="msize">5 GB</span>
+          <span class="mdesc">الأذكى هون. ممكن ما يشتغل على الموبايل بسبب الذاكرة.</span>
+        </button>
       </div>
-      <div class="mdesc">الأسرع. منطقه ضعيف، بس ردوده مقبولة للأسئلة البسيطة.</div>
-    </div>
+    </details>
 
-    <div class="opt" data-model="Qwen2.5-1.5B-Instruct-q4f16_1-MLC" data-sel="1">
-      <div class="top">
-        <span class="mname">Qwen 2.5 — 1.5B</span>
-        <span class="msize">~1.6 GB</span>
-      </div>
-      <div class="mdesc">الأفضل في العربية بين الخيارات الصغيرة. ابدأ فيه.</div>
-    </div>
-
-    <div class="opt" data-model="Qwen3-1.7B-q4f16_1-MLC">
-      <div class="top">
-        <span class="mname">Qwen 3 — 1.7B (تجريبي)</span>
-        <span class="msize">~2 GB</span>
-      </div>
-      <div class="mdesc">أحدث من Qwen 2.5 وأقوى في الفهم واتباع التعليمات. جرّبه إذا كانت سرعته مقبولة.</div>
-    </div>
-
-    <div class="opt" data-model="gemma-2-2b-it-q4f16_1-MLC">
-      <div class="top">
-        <span class="mname">Gemma 2 — 2B (تجريبي)</span>
-        <span class="msize">~1.9 GB</span>
-      </div>
-      <div class="mdesc">من Google. جيد في الصياغة والعربية، وأبطأ قليلاً.</div>
-    </div>
-
-    <div class="opt" data-model="Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC">
-      <div class="top">
-        <span class="mname">Qwen 2.5 Coder — 1.5B</span>
-        <span class="msize">~1.6 GB</span>
-      </div>
-      <div class="mdesc">متخصص بالبرمجة. ممتاز بالكود، أضعف بالمحادثة العامة.</div>
-    </div>
-
-    <div class="opt" data-model="Qwen2.5-3B-Instruct-q4f16_1-MLC">
-      <div class="top">
-        <span class="mname">Qwen 2.5 — 3B</span>
-        <span class="msize">~2.5 GB</span>
-      </div>
-      <div class="mdesc">الأذكى المتاح لك. متوقع أقل من 1 tok/s على جهازك — بطيء لدرجة قد تكون غير عملية.</div>
-    </div>
-
-    <div class="opt" data-model="Llama-3.2-3B-Instruct-q4f16_1-MLC">
-      <div class="top">
-        <span class="mname">Llama 3.2 — 3B</span>
-        <span class="msize">~2.3 GB</span>
-      </div>
-      <div class="mdesc">أفضل من Llama 1B بوضوح، بس Qwen 3B عادةً أقوى منه بنفس الحجم.</div>
-    </div>
-
-    <div class="opt" data-model="Qwen3-4B-q4f16_1-MLC">
-      <div class="top">
-        <span class="mname">Qwen 3 — 4B (تجريبي)</span>
-        <span class="msize">~3.4 GB</span>
-      </div>
-      <div class="mdesc">أذكى من نماذج 3B في الفهم والإجابة. بطيء جداً على جهازك (قد يأخذ الرد عدة دقائق).</div>
-    </div>
-
-    <div class="opt" data-model="Llama-3.1-8B-Instruct-q4f16_1-MLC">
-      <div class="top">
-        <span class="mname">Llama 3.1 — 8B (تجريبي جداً)</span>
-        <span class="msize">~5 GB</span>
-      </div>
-      <div class="mdesc">الأذكى على الإطلاق هنا. قد لا يعمل على الهاتف بسبب الذاكرة، وإن عمل فالرد قد يأخذ ربع ساعة.</div>
-    </div>
-
-    <div class="note">
-      أول تحميل بدّه إنترنت جيد و<b>وقت</b> — من 3 لـ 10 دقايق. لا تسكّر التطبيق أثناء التحميل. بعدها بيفتح فوراً بدون نت.
-    </div>
-
-    <button class="primary" id="loadBtn">تحميل النموذج وتشغيله</button>
+    <p class="note">أول تنزيل بدّه إنترنت منيح ومن 3 لـ 10 دقايق.</p>
 
     <div class="prog" id="prog">
+      <div class="pct" id="pct">0%</div>
       <div class="bar"><i id="barFill"></i></div>
       <div class="txt" id="progTxt">جاري الاتصال…</div>
+      <p class="wait">خلّي التطبيق مفتوح لحد ما يخلص.</p>
     </div>
+
+    <div class="go"><button class="primary" id="loadBtn">تنزيل وتشغيل</button></div>
   </section>
 
   <!-- chat -->
   <section class="thread" id="thread" hidden>
-    <div class="empty" id="empty">اكتب رسالتك بأي لغة.</div>
+    <div class="empty" id="empty"><span class="mark big"><i></i></span><h2>شو بدك نعمل؟</h2><p>اسأل، أو اطلب صفحة، أو أرفق ملف. كل شي بيضل على جهازك.</p></div>
   </section>
 </div>
 
 <div class="quickbar" id="quickBar" hidden>
-  <button type="button" data-q="new">📄 صفحة جديدة</button>
-  <button type="button" data-q="edit">✏️ عدّل ملفاً</button>
-  <button type="button" data-q="explain">🔍 اشرح ملفاً</button>
-  <button type="button" data-q="calc">🧮 احسب</button>
+  <button type="button" data-q="new"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/></svg>صفحة جديدة</button>
+  <button type="button" data-q="edit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>عدّل ملف</button>
+  <button type="button" data-q="explain"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.7-4.7"/></svg>اشرح ملف</button>
+  <button type="button" data-q="calc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>احسب</button>
 </div>
 <div class="attachbar" id="attachBar" hidden>
-  <div class="chip"><span id="attachName"></span><button type="button" id="attachX" aria-label="إزالة الملف">×</button></div>
+  <div class="chip"><span id="attachName"></span><button type="button" class="iconbtn" id="attachX" aria-label="إزالة الملف"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 </div>
 <div class="composer" id="composer" hidden>
   <input type="file" id="attachFile" accept=".html,.htm,.js,.css,.json,.txt,.md,.csv,.xml,.svg,text/*" hidden>
-  <button class="attach" id="attachBtn" aria-label="إرفاق ملف">&#128206;</button>
+  <button class="iconbtn" id="attachBtn" aria-label="إرفاق ملف"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.4a1.7 1.7 0 0 1-2.4-2.4L14.5 7"/></svg></button>
   <textarea id="input" rows="1" placeholder="اكتب رسالتك…" dir="auto"></textarea>
-  <button class="send" id="send" aria-label="إرسال">&#10148;</button>
+  <button class="send" id="send" aria-label="إرسال"><svg class="ic s-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ic s-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
 </div>
 
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet">
-  <h2>الإعدادات</h2>
-  <p class="hint">تعديلاتك بتنحفظ على الجهاز.</p>
+<div class="sheet" id="sheet" role="dialog" aria-label="الإعدادات">
+  <div class="shead"><h2>الإعدادات</h2><button type="button" id="closeSheet">تم</button></div>
+  <div class="sbody">
 
   <div class="field">
-    <label for="sysp">التعليمات (System Prompt)</label>
-    <div class="sub">هون بتحدد شخصية المساعد وطريقة رده. التغيير بيطبّق على الرسالة الجاية.</div>
+    <label for="sysp">تعليمات المساعد</label>
+    <div class="sub">شخصيته وطريقة رده. بتطبّق من الرسالة الجاية.</div>
     <textarea id="sysp" dir="auto" placeholder="مثال: جاوبني باللهجة الأردنية"></textarea>
   </div>
 
   <div class="field">
-    <label for="temp">درجة العشوائية</label>
-    <div class="sub">قليلة = ردود ثابتة ودقيقة. عالية = ردود متنوعة وأكثر إبداعاً.</div>
+    <label for="temp">الإبداع</label>
+    <div class="sub">قليل للردود الدقيقة، وعالي للأفكار المتنوعة.</div>
     <input type="range" id="temp" min="0" max="1.5" step="0.05" value="0.3">
-    <div class="rowline"><span>0 — precise</span><span id="tempVal">0.30</span><span>1.5 — wild</span></div>
+    <div class="rowline"><span>دقيق</span><span id="tempVal">0.30</span><span>مبدع</span></div>
   </div>
 
   <div class="field">
-    <label>مستنداتي</label>
-    <div class="sub">النموذج بيقرأ من هالنصوص بدل ما يخمّن من ذاكرته. لما يلاقي شي متعلّق بسؤالك، بيعتمد عليه بالجواب.</div>
-
-    <div class="rowline" style="margin-bottom:10px;align-items:center">
-      <label class="toggle"><input type="checkbox" id="ragOn"> تفعيل المستندات</label>
-      <span class="ragstat" id="ragStat">0 docs</span>
+    <label class="toggle"><b>استعمل مستنداتي</b><input type="checkbox" id="ragOn"></label>
+    <div class="sub">لما يلاقي بنصوصك شي متعلّق بسؤالك، بيعتمد عليه بالجواب.</div>
+    <input type="text" id="docName" placeholder="اسم المصدر (اختياري)" aria-label="اسم المصدر">
+    <textarea id="docText" dir="auto" placeholder="الصق النص هون…" aria-label="نص المستند"></textarea>
+    <div class="two">
+      <button class="ghostbtn" id="docAdd">إضافة النص</button>
+      <button class="ghostbtn" id="docPick">إضافة ملف</button>
     </div>
-
-    <input type="text" id="docName" placeholder="اسم المصدر (اختياري)">
-    <textarea id="docText" dir="auto" placeholder="الصق النص هنا…" style="min-height:80px;font-family:var(--sans);font-size:14px"></textarea>
-    <button class="ghostbtn slim" id="docAdd">إضافة النص</button>
     <input type="file" id="docFile" accept=".txt,.md,.json,text/plain" hidden>
-    <button class="ghostbtn slim" id="docPick">إضافة ملف (txt / md / json)</button>
-
+    <span class="ragstat" id="ragStat"></span>
     <div class="doclist" id="docList"></div>
   </div>
 
   <div class="field">
-    <label>وضع الوكيل</label>
-    <div class="sub">النموذج بينفّذ المهمة بخطوات ويستعمل أدوات: تشغيل كود JavaScript، إنشاء ملف تحمّله، والبحث بمستنداتك. أقصى 3 خطوات. أفضل نموذج له: Qwen 2.5 Coder أو Qwen 2.5 ‑ 3B.</div>
-    <div class="sub" style="color:var(--live)">مفعّل دائماً.</div>
-  </div>
-
-  <div class="field">
-    <label>ملفاتي</label>
-    <div class="sub">كل ملف ينشئه الوكيل يُحفظ هنا على جهازك (آخر 30 ملفاً).</div>
+    <span class="ftitle">ملفاتي</span>
+    <div class="sub">آخر 30 ملف عملهم المساعد، محفوظين على جهازك.</div>
     <div class="filelib" id="fileLib"></div>
   </div>
 
-  <button class="ghostbtn" id="switchModel">تغيير النموذج</button>
-  <button class="ghostbtn" id="clearChat">مسح المحادثة</button>
-  <button class="ghostbtn danger" id="wipeModel">حذف كل النماذج من الجهاز</button>
-  <button class="primary" id="closeSheet">تم</button>
+  <div class="list">
+    <button id="switchModel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>تغيير النموذج</button>
+    <button id="clearChat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v10H11l-4 4v-4H5z"/></svg>مسح المحادثة</button>
+    <button class="danger" id="wipeModel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>حذف كل النماذج من الجهاز</button>
+  </div>
+  </div>
 </div>
 
 <script type="module">
@@ -434,6 +395,8 @@ import * as webllm from "./vendor/web-llm-0.2.89.js";
 import { RAG, ragPrompt, RAG_SYSTEM_PROMPT } from "./rag.js";
 
 const $ = id => document.getElementById(id);
+const ICON_FILE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/></svg>';
+const ICON_DOWN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 const DEFAULT_SYS = `أنت مساعد ذكي يعمل على هاتف المستخدم بدون إنترنت. معلوماتك تتوقف عند سنة 2024.
 
 القواعد:
@@ -504,20 +467,20 @@ function renderDocs(){
   if (!rag) return;
   const docs = rag.list();
   $("ragStat").textContent = docs.length
-    ? docs.length + " docs · " + rag.chunkCount + " chunks"
-    : "0 docs";
+    ? "مستندات محفوظة: " + docs.length
+    : "";
   const list = $("docList");
   list.innerHTML = "";
   if (!docs.length) {
-    list.innerHTML = '<div class="docempty">ما في مستندات بعد. الصق نصاً فوق وأضفه.</div>';
+    list.innerHTML = '<div class="docempty">ما في مستندات لسا.</div>';
     return;
   }
   for (const d of docs) {
     const row = document.createElement("div");
     row.className = "docrow";
-    row.innerHTML = '<span class="dn"></span><span class="dt"></span><button class="dx" aria-label="حذف">&times;</button>';
+    row.innerHTML = '<span class="dn"></span><span class="dt"></span><button class="iconbtn dx" aria-label="حذف">&times;</button>';
     row.querySelector(".dn").textContent = d.name;
-    row.querySelector(".dt").textContent = "~" + d.tokens + " tok";
+    row.querySelector(".dt").textContent = d.chars.toLocaleString("en") + " حرف";
     row.querySelector(".dx").addEventListener("click", async () => {
       await rag.remove(d.id);
       renderDocs();
@@ -560,6 +523,7 @@ document.querySelectorAll(".opt").forEach(o => {
   o.toggleAttribute("data-sel", false);
   if (o.dataset.model === modelId) o.setAttribute("data-sel", "1");
 });
+$("heavy").open = !!$("heavy").querySelector("[data-sel]");
 
 /* ---------- model picker ---------- */
 document.querySelectorAll(".opt").forEach(el => {
@@ -575,7 +539,7 @@ document.querySelectorAll(".opt").forEach(el => {
 /* ---------- status strip ---------- */
 function status(state, name, metric){
   const p = $("pulse");
-  p.className = "pulse" + (state ? " " + state : "");
+  p.className = "mark" + (state ? " " + state : "");
   if (name !== undefined) $("dName").textContent = name;
   if (metric !== undefined) $("dMetric").textContent = metric;
 }
@@ -618,13 +582,16 @@ $("loadBtn").addEventListener("click", async () => {
   $("setup").classList.add("loading");
   $("stage").scrollTop = 0;
   $("progTxt").textContent = "جاري التجهيز…";
-  status("busy", "LOADING", "");
+  $("progTxt").classList.remove("bad");
+  $("pct").textContent = "0%";
+  const label = document.querySelector('.opt[data-model="' + modelId + '"]')?.dataset.name || modelId;
+  status("busy", label, "جاري التحميل");
 
   const onProgress = r => {
     const pct = Math.round((r.progress || 0) * 100);
     $("barFill").style.width = pct + "%";
     $("progTxt").textContent = progressText(r);
-    $("dMetric").textContent = pct + "%";
+    $("pct").textContent = pct + "%";
   };
 
   // keep the screen on: a locked phone pauses the download
@@ -646,16 +613,17 @@ $("loadBtn").addEventListener("click", async () => {
     $("composer").hidden = false;
     $("quickBar").hidden = false;
     $("gear").hidden = false;
-    status("ready", modelId.replace(/-Instruct/i, "").replace(/-q4f\d+_1-MLC/, "").toUpperCase(), "on-device");
+    status("ready", label, "جاهز على جهازك");
     scroll();
     $("input").focus();
   } catch (err) {
-    status("err", "FAILED", "");
+    status("err", label, "ما زبط التشغيل");
+    $("progTxt").classList.add("bad");
     $("setup").classList.remove("loading");
     $("progTxt").textContent = explainError(err);
     $("loadBtn").disabled = false;
     $("loadBtn").textContent = "إعادة المحاولة";
-    $("prog").scrollIntoView({ block: "center" });
+    $("stage").scrollTop = $("stage").scrollHeight;
   } finally {
     document.removeEventListener("visibilitychange", keepAwake);
     wake?.release().catch(() => {});
@@ -702,7 +670,7 @@ let attached = null;         // { name, text }
 
 function renderAttach(){
   $("attachBar").hidden = !attached;
-  if (attached) $("attachName").textContent = "📎 " + attached.name + " · " + attached.text.length + " حرف" +
+  if (attached) $("attachName").textContent = attached.name + " · " + attached.text.length + " حرف" +
     (attached.text.length > ATTACH_MAX ? " (سيُقرأ أول " + ATTACH_MAX + " فقط)" : "");
 }
 $("attachBtn").addEventListener("click", () => { if (!generating) $("attachFile").click(); });
@@ -738,7 +706,7 @@ function bubble(role, text){
   const el = document.createElement("div");
   el.className = "msg " + (role === "user" ? "user" : "ai");
   el.innerHTML = '<div class="who"></div><div class="body"></div><div class="foot"></div>';
-  el.querySelector(".who").textContent = role === "user" ? "YOU" : (role === "agent" ? "AGENT" : "LOCAL MODEL");
+  el.querySelector(".who").textContent = role === "user" ? "أنت" : "المساعد";
   el.querySelector(".body").textContent = text || "";
   $("thread").appendChild(el);
   scroll();
@@ -795,8 +763,8 @@ async function send(){
 
   generating = true;
   $("send").classList.add("stop");
-  $("send").innerHTML = "&#9632;";
-  status("busy", undefined, "thinking…");
+    $("send").setAttribute("aria-label", "إيقاف");
+  status("busy", undefined, "عم بفكر…");
 
   let el, body, foot, caret;
   let reply = "";
@@ -811,7 +779,7 @@ async function send(){
     // ---- RAG: look in the user's documents before asking the model ----
     let ctx = null, srcLabel = "";
     if (!att.hasFile && rag && $("ragOn").checked && rag.list().length) {
-      status("busy", undefined, "searching docs…");
+      status("busy", undefined, "عم ببحث بمستنداتك…");
       // a very short follow-up ("وماذا عن الثاني؟") has no keywords of its own: borrow the previous question
       const prevUser = [...history].reverse().slice(1).find(m => m.role === "user");
       const query = (text.split(/\s+/).length < 4 && prevUser) ? prevUser.content + " " + text : text;
@@ -830,7 +798,7 @@ async function send(){
     } else {
       messages = [{ role: "system", content: $("sysp").value || DEFAULT_SYS }, ...history.slice(-6)];
     }
-    status("busy", undefined, "thinking…");
+    status("busy", undefined, "عم بفكر…");
 
     const stream = await engine.chat.completions.create({
       messages,
@@ -854,8 +822,8 @@ async function send(){
       if (chunk.usage) {
         const s = chunk.usage.extra?.decode_tokens_per_s;
         if (s) {
-          foot.textContent = (srcLabel ? srcLabel + " · " : "") + s.toFixed(1) + " tok/s";
-          status(undefined, undefined, s.toFixed(1) + " tok/s");
+          foot.textContent = (srcLabel ? srcLabel + " · " : "") + s.toFixed(1) + " توكن/ث";
+          status(undefined, undefined, s.toFixed(1) + " توكن/ث");
         }
       }
     }
@@ -869,7 +837,7 @@ async function send(){
     if (body && !body.textContent) body.textContent = "(لا يوجد رد)";
     generating = false;
     $("send").classList.remove("stop");
-    $("send").innerHTML = "&#10148;";
+    $("send").setAttribute("aria-label", "إرسال");
     status("ready");
     scroll();
   }
@@ -1030,7 +998,7 @@ function openPreview(name, content){
   ov.className = "preview";
   ov.innerHTML = '<div class="pbar"><span></span><button type="button">إغلاق</button></div>' +
     '<iframe sandbox="allow-scripts allow-forms allow-modals"></iframe>';
-  ov.querySelector("span").textContent = "معاينة: " + name;
+  ov.querySelector("span").textContent = name;
   ov.querySelector("iframe").srcdoc = content;
   ov.querySelector("button").addEventListener("click", () => ov.remove());
   document.body.appendChild(ov);
@@ -1059,15 +1027,15 @@ function renderLib(){
   if (!lib.length) { box.innerHTML = '<div class="docempty">لا توجد ملفات بعد.</div>'; return; }
   lib.forEach(f => {
     const card = fileCard(box, f.name, f.content, false);
-    const d = document.createElement("span"); d.className = "fd";
-    d.textContent = new Date(f.t).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" });
+    const d = document.createElement("span"); d.className = "fd"; d.dir = "auto";
+    d.textContent = new Date(f.t).toLocaleString("ar-JO-u-nu-latn", { dateStyle: "short", timeStyle: "short" });
     card.querySelector(".fn").appendChild(d);
     const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.textContent = "حذف";
     del.addEventListener("click", () => {
       saveJSON(LIB_KEY, loadJSON(LIB_KEY, []).filter(x => x.id !== f.id));
       renderLib();
     });
-    card.appendChild(del);
+    card.querySelector(".acts").appendChild(del);
   });
 }
 
@@ -1090,7 +1058,7 @@ function restoreChat(){
     (m.files || []).forEach(f => fileCard(files, f.name, f.content, false));
     const fin = document.createElement("div"); fin.className = "afinal"; renderRich(fin, m.text || "");
     body.append(files, fin);
-    el.querySelector(".foot").textContent = m.foot || "";
+    el.querySelector(".foot").textContent = (m.foot || "").replace(/^(\d+ أداة مستعملة|بدون أدوات)$/, "");   // labels saved by older versions
   });
 }
 
@@ -1103,11 +1071,11 @@ function fileCard(container, name, content, save = true){
   let cur = name;
   const card = document.createElement("div");
   card.className = "afile";
-  card.innerHTML = '<span class="fn"></span><button type="button" class="pv">معاينة</button>' +
-    '<button type="button" class="rn">تسمية</button><button type="button" class="cp">نسخ</button><button type="button" class="dl">تنزيل</button>';
-  const fn = card.querySelector(".fn"), pv = card.querySelector(".pv");
+  card.innerHTML = '<div class="fn">' + ICON_FILE + '<bdi></bdi></div><div class="acts"><button type="button" class="pv">معاينة</button>' +
+    '<button type="button" class="rn">تسمية</button><button type="button" class="cp">نسخ</button><button type="button" class="dl">تنزيل</button></div>';
+  const fn = card.querySelector(".fn bdi"), pv = card.querySelector(".pv");
   const label = () => {
-    fn.textContent = "📄 " + cur + " · " + content.length + " حرف";
+    fn.textContent = cur;
     pv.hidden = !/\.html?$/i.test(cur);
   };
   label();
@@ -1160,15 +1128,27 @@ async function runTool(p, filesBox){
   return "Error: أداة غير معروفة \"" + p.tool + "\". الأدوات المتاحة: run_js, create_file, search_docs";
 }
 
+const TOOL_NAMES = { run_js: "تشغيل كود", create_file: "إنشاء ملف", search_docs: "بحث بمستنداتك" };
 function addStep(stepsBox, n, p, result){
-  const st = document.createElement("div");
+  const st = document.createElement("details");
   st.className = "astep";
-  st.innerHTML = '<div class="ahead"></div><div class="athink"></div><details><summary>المدخل</summary><pre class="ain"></pre></details><pre class="aout"></pre>';
-  st.querySelector(".ahead").textContent = "step " + n + " · " + (p.tool || "?");
+  st.innerHTML = '<summary><span></span>' + ICON_DOWN + '</summary><div class="athink"></div><pre class="ain"></pre><pre class="aout"></pre>';
+  st.querySelector("summary span").textContent = TOOL_NAMES[p.tool] || "خطوة " + n;
   if (p.thought) st.querySelector(".athink").textContent = p.thought; else st.querySelector(".athink").remove();
-  st.querySelector(".ain").textContent = (p.name ? "NAME: " + p.name + "\n" : "") + (p.input || "");
+  st.querySelector(".ain").textContent = (p.name ? p.name + "\n" : "") + (p.input || "");
   st.querySelector(".aout").textContent = result;
   stepsBox.appendChild(st);
+}
+
+// what to show while the model is writing: the answer itself, never the ACTION/FINAL markers
+function renderLive(live, raw){
+  const t = clean(raw).trimStart();
+  const code = /ACTION\s*:/i.test(t) || t.startsWith("{");
+  const wait = !t || (t.length < 8 && /^[A-Z]+\s*:?$/i.test(t));
+  live.className = "alive" + (code ? " code" : "");
+  if (wait) live.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+  else if (code) { live.textContent = t.replace(/^[\s\S]*?INPUT\s*:[ \t]*\n?/i, ""); live.scrollTop = live.scrollHeight; }
+  else renderRich(live, t.replace(/^FINAL\s*:\s*/i, ""));
 }
 
 /* ---------- keep every request inside the model's 4096-token window ---------- */
@@ -1215,7 +1195,7 @@ async function runAgent(){
 
   generating = true; agentStop = false;
   $("send").classList.add("stop");
-  $("send").innerHTML = "&#9632;";
+    $("send").setAttribute("aria-label", "إيقاف");
 
   const el = bubble("agent", "");
   const body = el.querySelector(".body"), foot = el.querySelector(".foot");
@@ -1244,12 +1224,12 @@ async function runAgent(){
       }
     } catch (e) { /* documents are optional: answer without them */ }
   }
-  let finalText = "", toolsUsed = 0, langRetried = false, fakeRetried = false, raw = "";
+  let finalText = "", toolsUsed = 0, langRetried = false, fakeRetried = false, raw = "", speed = "";
 
   try {
     for (let step = 0; step <= AGENT_MAX_STEPS && !agentStop; step++) {
-      status("busy", undefined, step === 0 ? "planning…" : "step " + (step + 1) + "…");
-      live.textContent = "…";
+      status("busy", undefined, "عم بفكر…");
+      renderLive(live, "");
       raw = "";
       let cut = false;
       const maxTokens = fitMessages(msgs, task);
@@ -1267,15 +1247,15 @@ async function runAgent(){
       for await (const chunk of stream) {
         const d = chunk.choices?.[0]?.delta?.content;
         if (chunk.choices?.[0]?.finish_reason === "length") cut = true;
-        if (d) { raw += d; live.textContent = clean(raw); scroll(); }
+        if (d) { raw += d; renderLive(live, raw); scroll(); }
         const sp = chunk.usage?.extra?.decode_tokens_per_s;
-        if (sp) status(undefined, undefined, sp.toFixed(1) + " tok/s");
+        if (sp) speed = sp.toFixed(1) + " توكن/ث";
       }
       if (agentStop) break;
 
       if (!langRetried && cjkCount(raw) > 8) {
         langRetried = true;
-        live.textContent = "…إعادة الكتابة بالعربية";
+        renderLive(live, "");
         msgs.push({ role: "assistant", content: raw.slice(0, 2000) });
         msgs.push({ role: "user", content: "كتبت بالصينية. أعد نفس الإجابة بالعربية فقط، وبنفس الصيغة (ACTION أو FINAL)، بدون أي حرف صيني." });
         step--;
@@ -1285,7 +1265,7 @@ async function runAgent(){
       const p = parseAgent(raw);
       if (p.type === "action" && step < AGENT_MAX_STEPS) {
         live.textContent = "";
-        status("busy", undefined, p.tool + "…");
+        status("busy", undefined, (TOOL_NAMES[p.tool] || "خطوة") + "…");
         const result = await runTool(p, filesBox);
         toolsUsed++;
         addStep(stepsBox, toolsUsed, p, result);
@@ -1304,7 +1284,7 @@ async function runAgent(){
       if (p.type === "final" && !toolsUsed && !fakeRetried && /أنشأت|تم إنشاء|إنشاء الملف|اسم الجديد|created/i.test(p.text)
           && /ملف|file|index|html/i.test(text)) {
         fakeRetried = true;
-        live.textContent = "…";
+        renderLive(live, "");
         msgs.push({ role: "assistant", content: raw.slice(0, 1000) });
         msgs.push({ role: "user", content: "لم تنشئ أي ملف بعد. استعمل الآن ACTION: create_file واكتب المحتوى كاملاً." });
         step--;
@@ -1332,7 +1312,7 @@ async function runAgent(){
       finalText ||= toolsUsed ? "انتهت الخطوات." : "(لا يوجد رد)";
       renderRich(finalBox, finalText);
     }
-    foot.textContent = [srcLabel, toolsUsed ? toolsUsed + " أداة مستعملة" : "بدون أدوات"].filter(Boolean).join(" · ");
+    foot.textContent = srcLabel;
     const made = (turnFiles || []).map(f => f.name);
     const histText = made.length ? "(أنشأتُ الملف " + made.join("، ") + " باستعمال create_file)" : finalText.slice(0, 1500);
     history.push({ role: "assistant", content: histText || "(أُوقف الرد)" });
@@ -1346,8 +1326,8 @@ async function runAgent(){
     turnFiles = null;
     generating = false;
     $("send").classList.remove("stop");
-    $("send").innerHTML = "&#10148;";
-    status("ready");
+    $("send").setAttribute("aria-label", "إرسال");
+    status("ready", undefined, speed || "جاهز على جهازك");
     scroll();
   }
 }
@@ -1364,6 +1344,7 @@ $("quickBar").addEventListener("click", e => {
   else if (q === "explain") { set("اشرح هذا الملف باختصار"); $("attachFile").click(); }
 });
 
+const emptyView = $("empty");   // kept so "clear chat" can bring it back
 restoreChat();
 { const lib = loadJSON(LIB_KEY, []); if (lib[0]) lastFile = { name: lib[0].name, content: lib[0].content }; }
 
@@ -1402,7 +1383,7 @@ $("clearChat").addEventListener("click", () => {
   if (generating) { alert("استنى الرد يخلص أو أوقفه أول."); return; }
   history = []; lastFile = null;
   try { localStorage.removeItem(LOG_KEY); localStorage.removeItem(HIST_KEY); } catch (e) {}
-  $("thread").innerHTML = '<div class="empty" id="empty">تم مسح المحادثة.</div>';
+  $("thread").replaceChildren(emptyView);
   sheet(false);
 });
 /* ---------- auto-load if the model is already on the device ---------- */
@@ -1411,7 +1392,7 @@ $("clearChat").addEventListener("click", () => {
     let picking = false;
     try { picking = sessionStorage.getItem("pickModel") === "1"; sessionStorage.removeItem("pickModel"); } catch (e) {}
     if (!picking && await webllm.hasModelInCache(await resolveModel(modelId))) {
-      $("loadBtn").textContent = "تشغيل النموذج المحفوظ";
+      $("loadBtn").textContent = "تشغيل";
       $("loadBtn").click();
       return;
     }

@@ -2,10 +2,12 @@
 // (The models are stored separately by web-llm, in the "webllm/*" caches.)
 //
 // App files are network-first: a new upload to GitHub shows up on the next online launch.
-// The library is cache-first: its version is part of the file name, so it never changes.
+// The library and fonts are cache-first: they never change under the same file name.
 const CACHE = "ai-test-app-v1";
 const LIB = "vendor/web-llm-0.2.89.js";
-const SHELL = ["./", "index.html", "rag.js", "worker.js", LIB];
+const FONTS = ["plex-arabic-400", "plex-arabic-500", "plex-arabic-600", "plex-latin-400", "plex-latin-500", "plex-latin-600",
+  "kufi-arabic-500", "kufi-latin-500"].map(n => "vendor/fonts/" + n + ".woff2");
+const SHELL = ["./", "index.html", "rag.js", "worker.js", LIB, ...FONTS];
 const NET_TIMEOUT = 4000;
 
 self.addEventListener("install", e => {
@@ -19,7 +21,7 @@ self.addEventListener("activate", e => {
       if (k.startsWith("ai-test-app-") && k !== CACHE) await caches.delete(k);
     const c = await caches.open(CACHE);
     for (const r of await c.keys())
-      if (r.url.includes("/vendor/") && !r.url.endsWith(LIB)) await c.delete(r);
+      if (r.url.includes("/vendor/") && ![LIB, ...FONTS].some(f => r.url.endsWith(f))) await c.delete(r);
     await self.clients.claim();
   })());
 });
@@ -46,8 +48,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com" ||
-      (url.origin === location.origin && url.pathname.includes("/vendor/"))) {
+  if (url.origin === location.origin && url.pathname.includes("/vendor/")) {
     e.respondWith(cacheFirst(req));
   } else if (url.origin === location.origin) {
     e.respondWith(networkFirst(req));
