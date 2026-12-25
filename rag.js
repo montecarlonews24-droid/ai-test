@@ -47,7 +47,7 @@ const STOP = new Set([
   "the","a","an","of","to","in","is","are","was","were","and","or","for","on","at","by","it",
   "this","that","with","as","be","from","but","not","have","has","had","you","i","we","they",
   "what","how","why","when","which","do","does","did","can","will","would","there","their"
-]);
+].map(normalize)); // الكلمات تُقارن بعد التطبيع، فلازم القائمة تكون مطبّعة كمان (على → علي)
 
 /** تجذيع إنجليزي خفيف: manages / managed / managing → manag */
 function stemEn(w) {
@@ -168,12 +168,13 @@ class BM25 {
     this.avgdl = this.docs.length ? total / this.docs.length : 0;
   }
 
-  search(query, topK = 2) {
+  search(query, topK = 2, minTerms = 2) {
     if (!this.docs.length) return [];
     const qTerms = [...new Set(tokenize(query))];
     // أقل من كلمتَي محتوى = سؤال قصير جداً أو مجرد أمر (ترجم/لخص/لماذا) وليس بحثاً حقيقياً.
     // إرجاع نتيجة هنا يعني مطابقة صدفة بكلمة واحدة، وهذا هو سبب حشر مقاطع غير ذات صلة.
-    if (qTerms.length < 2) return [];
+    // بحث الوكيل الصريح (search_docs) يمرّر minTerms = 1 لأن كلمة واحدة فيه بحث مقصود.
+    if (qTerms.length < minTerms) return [];
     const N = this.docs.length;
     const qNorm = normalize(query);
 
@@ -342,10 +343,10 @@ export class RAG {
    */
   async buildContext(question, opts = {}) {
     const { topK = this.o.topK, maxContextTok = this.o.maxContextTok,
-            minCoverage = this.o.minCoverage } = opts;
+            minCoverage = this.o.minCoverage, minTerms = 2 } = opts;
 
     if (!this.ready) await this.init();
-    const found = this.index.search(question, topK);
+    const found = this.index.search(question, topK, minTerms);
     // على فهرس صغير درجة BM25 المطلقة لا تعني شيئاً — التغطية هي المعيار
     const hits = found.filter(h => h.hits >= 1 && h.coverage >= minCoverage);
     if (!hits.length) {
