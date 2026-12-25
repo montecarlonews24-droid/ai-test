@@ -1,4 +1,4 @@
-import * as webllm from "https://esm.run/@mlc-ai/web-llm";
+import * as webllm from "./vendor/web-llm-0.2.89.js";
 
 // Runs the model off the main thread so the UI stays responsive
 // while the model is generating.

@@ -6,7 +6,7 @@
 <title>Local AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --paper:#EDF0F3;
@@ -95,8 +95,11 @@ button:focus-visible{outline:3px solid #A9BCFF;outline-offset:2px}
 .bar i{display:block;height:100%;width:0;background:var(--signal);transition:width .3s}
 .prog .txt{
   font-family:var(--mono);font-size:11px;color:var(--ink-soft);
-  margin-top:9px;direction:ltr;text-align:right;word-break:break-word;
+  margin-top:9px;text-align:start;word-break:break-word;
 }
+/* while loading, show only the progress — it used to sit below the whole model list */
+.setup.loading .opt,.setup.loading #loadBtn{display:none}
+.opt .saved{font-size:11px;color:var(--live);background:var(--live-bg);border-radius:6px;padding:1px 7px;margin-inline-start:7px;font-weight:500}
 
 /* ---------- chat ---------- */
 .thread{padding:16px 14px 8px;max-width:720px;margin:0 auto}
@@ -107,16 +110,19 @@ button:focus-visible{outline:3px solid #A9BCFF;outline-offset:2px}
 }
 .msg .body{
   padding:12px 14px;border-radius:13px;
-  white-space:pre-wrap;word-wrap:break-word;
-  direction:ltr;text-align:left;font-size:15px;
+  white-space:pre-wrap;word-wrap:break-word;max-width:100%;
+  unicode-bidi:plaintext;text-align:start;font-size:15px;
 }
+.msg .body code{font-family:var(--mono);font-size:.9em;background:var(--paper);border-radius:5px;padding:1px 5px;direction:ltr;unicode-bidi:isolate}
+.msg .body pre.code{font-family:var(--mono);font-size:12px;line-height:1.55;white-space:pre;overflow-x:auto;direction:ltr;text-align:left;
+  unicode-bidi:isolate;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px;margin:6px 0}
 .msg.user{align-items:flex-start}
 .msg.user .body{background:var(--signal);color:#fff;border-bottom-right-radius:4px}
 .msg.ai{align-items:flex-start}
 .msg.ai .body{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
 .msg .foot{
   font-family:var(--mono);font-size:10px;color:var(--ink-soft);
-  margin-top:5px;direction:ltr;
+  margin-top:5px;unicode-bidi:plaintext;
 }
 .caret{display:inline-block;width:7px;height:15px;background:var(--ink);vertical-align:-2px;animation:blink .9s step-end infinite}
 @keyframes blink{50%{opacity:0}}
@@ -132,8 +138,10 @@ button:focus-visible{outline:3px solid #A9BCFF;outline-offset:2px}
   flex:1;resize:none;font-family:var(--sans);font-size:16px;
   border:1px solid var(--line);border-radius:12px;
   padding:11px 13px;max-height:130px;min-height:46px;
-  direction:ltr;text-align:left;background:var(--paper);color:var(--ink);
+  text-align:start;background:var(--paper);color:var(--ink);
 }
+textarea:placeholder-shown{direction:rtl}
+.composer[hidden]{display:none}
 .composer textarea:focus{outline:none;border-color:var(--signal)}
 .send{
   flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:0;
@@ -186,7 +194,7 @@ button:focus-visible{outline:3px solid #A9BCFF;outline-offset:2px}
   width:100%;min-height:110px;resize:vertical;
   font-family:var(--mono);font-size:13px;line-height:1.55;
   border:1px solid var(--line);border-radius:11px;padding:11px;
-  direction:ltr;text-align:left;background:var(--paper);color:var(--ink);
+  text-align:start;background:var(--paper);color:var(--ink);
 }
 .field input[type=range]{width:100%;accent-color:var(--signal)}
 .rowline{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);direction:ltr}
@@ -231,7 +239,7 @@ button:focus-visible{outline:3px solid #A9BCFF;outline-offset:2px}
   direction:ltr;text-align:left;margin:4px 0 0;max-height:220px;overflow:auto;background:var(--card);
   border:1px solid var(--line);border-radius:8px;padding:7px}
 .alive{color:var(--ink-soft)}
-.afinal{white-space:pre-wrap}
+.afinal{white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}
 .afile{display:flex;align-items:center;gap:8px;border:1px solid var(--signal);background:var(--signal-soft);
   border-radius:10px;padding:8px 10px;margin:0 0 8px}
 .afile .fn{flex:1;font-family:var(--mono);font-size:12px;direction:ltr;text-align:left;word-break:break-all}
@@ -374,8 +382,8 @@ button:focus-visible{outline:3px solid #A9BCFF;outline-offset:2px}
 
   <div class="field">
     <label for="sysp">التعليمات (System Prompt)</label>
-    <div class="sub">هون بتحدد شخصية المساعد وطريقة رده. التغيير بيطبّق على المحادثة الجاية.</div>
-    <textarea id="sysp" dir="auto"></textarea>
+    <div class="sub">هون بتحدد شخصية المساعد وطريقة رده. التغيير بيطبّق على الرسالة الجاية.</div>
+    <textarea id="sysp" dir="auto" placeholder="مثال: جاوبني باللهجة الأردنية"></textarea>
   </div>
 
   <div class="field">
@@ -387,7 +395,7 @@ button:focus-visible{outline:3px solid #A9BCFF;outline-offset:2px}
 
   <div class="field">
     <label>مستنداتي</label>
-    <div class="sub">النموذج بيقرأ من هالنصوص بدل ما يخمّن من ذاكرته. لما يلاقي شي متعلّق بسؤالك، بيجاوب منه فقط.</div>
+    <div class="sub">النموذج بيقرأ من هالنصوص بدل ما يخمّن من ذاكرته. لما يلاقي شي متعلّق بسؤالك، بيعتمد عليه بالجواب.</div>
 
     <div class="rowline" style="margin-bottom:10px;align-items:center">
       <label class="toggle"><input type="checkbox" id="ragOn"> تفعيل المستندات</label>
@@ -415,13 +423,14 @@ button:focus-visible{outline:3px solid #A9BCFF;outline-offset:2px}
     <div class="filelib" id="fileLib"></div>
   </div>
 
+  <button class="ghostbtn" id="switchModel">تغيير النموذج</button>
   <button class="ghostbtn" id="clearChat">مسح المحادثة</button>
-  <button class="ghostbtn danger" id="wipeModel">حذف النموذج من الجهاز</button>
+  <button class="ghostbtn danger" id="wipeModel">حذف كل النماذج من الجهاز</button>
   <button class="primary" id="closeSheet">تم</button>
 </div>
 
 <script type="module">
-import * as webllm from "https://esm.run/@mlc-ai/web-llm";
+import * as webllm from "./vendor/web-llm-0.2.89.js";
 import { RAG, ragPrompt, RAG_SYSTEM_PROMPT } from "./rag.js";
 
 const $ = id => document.getElementById(id);
@@ -444,6 +453,9 @@ const DEFAULT_SYS = `أنت مساعد ذكي يعمل على هاتف المس�
 let engine = null, modelId = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
 let history = [], generating = false;
 let rag = null;
+
+/* ---------- the app itself works offline (see sw.js) ---------- */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 /* ---------- persistence (degrades gracefully) ---------- */
 try { ["cloudOn","cloudKey","cloudProvider","cloudModel","sysp_cloud","sysp_cloud_v2"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
@@ -569,37 +581,89 @@ function status(state, name, metric){
 }
 
 /* ---------- load ---------- */
+// The q4f16 builds need the "shader-f16" GPU feature. Phones without it get the q4f32 build instead.
+let gpuCheck = null;
+function checkGPU(){
+  return gpuCheck ||= (async () => {
+    const adapter = navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null);
+    return { ok: !!adapter, f16: !!adapter?.features.has("shader-f16") };
+  })();
+}
+async function resolveModel(id){
+  const g = await checkGPU();
+  return g.ok && !g.f16 ? id.replace("q4f16_1", "q4f32_1") : id;
+}
+
+function progressText(r){
+  const t = r.text || "";
+  const mb = (t.match(/(\d+)MB fetched/) || [])[1];
+  if (mb) return "جاري التنزيل… " + mb + " ميغا";
+  if (/from cache/i.test(t)) return "جاري فتح النموذج من الجهاز…";
+  if (/shader/i.test(t)) return "جاري تجهيز المعالج الرسومي…";
+  if (/fetch/i.test(t)) return "جاري بدء التنزيل…";
+  return t;
+}
+
+function explainError(err){
+  const m = String(err?.message || err);
+  if (/quota|storage/i.test(m)) return "مساحة الجهاز ما بتكفي. فضّي مساحة أو اختر نموذج أصغر.";
+  if (/failed to fetch|network|load failed|cache\.add/i.test(m)) return "انقطع الإنترنت أثناء التنزيل. اضغط إعادة المحاولة، وبيكمّل من وين وقف.";
+  if (/out of memory|device.*lost|lost.*device|disposed/i.test(m)) return "ذاكرة الجهاز ما كفّت. سكّر التطبيقات الثانية أو اختر نموذج أصغر.";
+  return "خطأ: " + m;
+}
+
 $("loadBtn").addEventListener("click", async () => {
   $("loadBtn").disabled = true;
   $("prog").classList.add("on");
+  $("setup").classList.add("loading");
+  $("stage").scrollTop = 0;
+  $("progTxt").textContent = "جاري التجهيز…";
   status("busy", "LOADING", "");
 
   const onProgress = r => {
     const pct = Math.round((r.progress || 0) * 100);
     $("barFill").style.width = pct + "%";
-    $("progTxt").textContent = r.text || "";
+    $("progTxt").textContent = progressText(r);
     $("dMetric").textContent = pct + "%";
   };
 
+  // keep the screen on: a locked phone pauses the download
+  let wake = null;
+  const keepAwake = async () => {
+    try { if (document.visibilityState === "visible") wake = await navigator.wakeLock?.request("screen"); } catch (e) {}
+  };
+  document.addEventListener("visibilitychange", keepAwake);
+  keepAwake();
+
   try {
-    engine = await createEngine(modelId, onProgress);
+    if (!(await checkGPU()).ok)
+      throw new Error("جهازك أو المتصفح ما بيدعم WebGPU. حدّث Chrome و Android System WebView من متجر Play وجرّب مرة ثانية.");
+    // ask the browser not to delete the downloaded model when space gets low
+    navigator.storage?.persist?.().catch(() => {});
+    engine = await createEngine(await resolveModel(modelId), onProgress);
     $("setup").hidden = true;
     $("thread").hidden = false;
     $("composer").hidden = false;
     $("quickBar").hidden = false;
     $("gear").hidden = false;
     status("ready", modelId.replace(/-Instruct/i, "").replace(/-q4f\d+_1-MLC/, "").toUpperCase(), "on-device");
+    scroll();
     $("input").focus();
   } catch (err) {
     status("err", "FAILED", "");
-    $("progTxt").textContent = "خطأ: " + (err.message || err);
+    $("setup").classList.remove("loading");
+    $("progTxt").textContent = explainError(err);
     $("loadBtn").disabled = false;
     $("loadBtn").textContent = "إعادة المحاولة";
+    $("prog").scrollIntoView({ block: "center" });
+  } finally {
+    document.removeEventListener("visibilitychange", keepAwake);
+    wake?.release().catch(() => {});
   }
 });
 
 async function createEngine(id, onProgress){
-  // Same-origin worker file — WebView rejects blob: module workers that import
+  // Same-origin worker file: WebView rejects blob: module workers that import
   // a remote URL, so worker.js has to live next to this page on GitHub Pages.
   let worker = null;
   try {
@@ -611,18 +675,19 @@ async function createEngine(id, onProgress){
   if (worker) {
     let alive = false;
     const watch = r => { alive = true; onProgress(r); };
-    $("progTxt").textContent = "جاري التجهيز… (worker)";
+    $("progTxt").textContent = "جاري التجهيز…";
 
     const attempt = webllm.CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: watch });
-    const timeout = new Promise((_, rej) =>
-      setTimeout(() => { if (!alive) rej(new Error("worker-timeout")); }, 15000)
-    );
+    const timeout = new Promise((_, rej) => {
+      worker.addEventListener("error", () => { if (!alive) rej(new Error("worker-failed")); });
+      setTimeout(() => { if (!alive) rej(new Error("worker-timeout")); }, 45000);
+    });
 
     try {
       return await Promise.race([attempt, timeout]);
     } catch (e) {
       try { worker.terminate(); } catch (_) {}
-      $("progTxt").textContent = "الـ worker ما زبط — تحويل للوضع العادي…";
+      $("progTxt").textContent = "جاري المحاولة بطريقة ثانية…";
     }
   }
 
@@ -678,6 +743,32 @@ function bubble(role, text){
   $("thread").appendChild(el);
   scroll();
   return el;
+}
+// Small, safe Markdown subset (code blocks, `code`, **bold**, # headings, bullets).
+// Builds DOM nodes from text, so nothing the model writes is ever treated as HTML.
+function renderRich(box, text){
+  box.textContent = "";
+  const inline = t => {
+    for (const part of t.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/)) {
+      if (!part) continue;
+      const bold = /^\*\*[^*]+\*\*$/.test(part), code = /^`[^`]+`$/.test(part);
+      if (!bold && !code) { box.append(part); continue; }
+      const el = document.createElement(bold ? "b" : "code");
+      el.textContent = bold ? part.slice(2, -2) : part.slice(1, -1);
+      box.append(el);
+    }
+  };
+  String(text).split(/```/).forEach((seg, i) => {
+    if (i % 2) {
+      const pre = document.createElement("pre");
+      pre.className = "code";
+      pre.textContent = seg.replace(/^[\w.+-]*[ \t]*\n/, "").replace(/\n$/, "");
+      box.append(pre);
+    } else {
+      inline(seg.replace(/^#{1,6}[ \t]+(.+)$/gm, (m, h) => "**" + h.replace(/\*\*/g, "") + "**")
+        .replace(/^([ \t]*)[-*][ \t]+/gm, "$1• "));
+    }
+  });
 }
 function scroll(){ $("stage").scrollTop = $("stage").scrollHeight; }
 
@@ -902,7 +993,8 @@ function parseAgent(raw){
   return { type: "final", text: t };
 }
 
-// runs untrusted model-written JS in a throwaway Worker: no page access, killed after 4 s
+// Runs untrusted model-written JS, killed after 4 s. The Worker lives inside a sandboxed iframe with its own
+// opaque origin and a no-network policy, so the code can't reach the user's documents, files or the internet.
 function runJS(code){
   return new Promise(resolve => {
     const src =
@@ -912,16 +1004,23 @@ function runJS(code){
       'try{var r=(0,eval)(e.data);if(r!==undefined&&typeof r!=="function")out.push("=> "+fmt(r));' +
       'self.postMessage(out.join("\\n")||"(لا يوجد ناتج — استعمل console.log)")}' +
       'catch(err){self.postMessage((out.length?out.join("\\n")+"\\n":"")+"Error: "+err.message)}};';
-    let w, url;
-    const done = msg => { clearTimeout(timer); try { w && w.terminate(); } catch (e) {} try { URL.revokeObjectURL(url); } catch (e) {} resolve(msg); };
+    const host =
+      'onmessage=function(e){try{' +
+      'var w=new Worker(URL.createObjectURL(new Blob([e.data.src],{type:"text/javascript"})));' +
+      'w.onmessage=function(m){parent.postMessage(String(m.data),"*")};' +
+      'w.onerror=function(x){x.preventDefault();parent.postMessage("Error: "+(x.message||"خطأ في الكود"),"*")};' +
+      'w.postMessage(e.data.code)}catch(x){parent.postMessage("Error: "+x.message,"*")}};';
+    const frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.style.display = "none";
+    frame.srcdoc = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; ' +
+      'script-src \'unsafe-inline\' \'unsafe-eval\' blob:; worker-src blob:"><script>' + host + '<\/script>';
+    const onMsg = e => { if (e.source === frame.contentWindow) done(String(e.data).slice(0, 2000)); };
+    const done = msg => { clearTimeout(timer); window.removeEventListener("message", onMsg); frame.remove(); resolve(msg); };
     const timer = setTimeout(() => done("Error: انتهت المهلة (4 ثوانٍ) — ربما حلقة لا تنتهي"), 4000);
-    try {
-      url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
-      w = new Worker(url);
-      w.onmessage = e => done(String(e.data).slice(0, 2000));
-      w.onerror = e => { e.preventDefault?.(); done("Error: " + (e.message || "خطأ في الكود")); };
-      w.postMessage(code);
-    } catch (e) { done("Error: " + (e.message || e)); }
+    window.addEventListener("message", onMsg);
+    frame.onload = () => frame.contentWindow.postMessage({ src, code }, "*");
+    document.body.appendChild(frame);
   });
 }
 
@@ -989,7 +1088,7 @@ function restoreChat(){
     body.textContent = "";
     const files = document.createElement("div");
     (m.files || []).forEach(f => fileCard(files, f.name, f.content, false));
-    const fin = document.createElement("div"); fin.className = "afinal"; fin.textContent = m.text || "";
+    const fin = document.createElement("div"); fin.className = "afinal"; renderRich(fin, m.text || "");
     body.append(files, fin);
     el.querySelector(".foot").textContent = m.foot || "";
   });
@@ -1052,9 +1151,9 @@ async function runTool(p, filesBox){
     return "تم إنشاء الملف " + name + " (" + p.input.length + " حرف) وعرضه للمستخدم مع زرّي نسخ وتنزيل.";
   }
   if (p.tool === "search_docs") {
-    if (!rag || !rag.list().length) return "لا توجد مستندات محفوظة.";
+    if (!rag || !$("ragOn").checked || !rag.list().length) return "لا توجد مستندات محفوظة.";
     try {
-      const c = await rag.buildContext(p.input);
+      const c = await rag.buildContext(p.input, { minTerms: 1 });
       return c && c.context ? c.context.slice(0, 1800) : "لم أجد شيئاً متعلقاً في المستندات.";
     } catch (e) { return "Error: " + (e.message || e); }
   }
@@ -1071,6 +1170,35 @@ function addStep(stepsBox, n, p, result){
   st.querySelector(".aout").textContent = result;
   stepsBox.appendChild(st);
 }
+
+/* ---------- keep every request inside the model's 4096-token window ---------- */
+const CTX_TOKENS = 4096, REPLY_MIN = 1200, REPLY_MAX = 2400;
+// deliberately on the high side: going over the window makes the whole request fail
+const estTok = t => {
+  const ar = (t.match(/[\u0600-\u06FF]/g) || []).length;
+  return Math.ceil(ar / 2 + (t.length - ar) / 3);
+};
+const msgsTok = ms => ms.reduce((n, m) => n + estTok(m.content) + 8, 0);
+
+// Drops the oldest turns first, then shortens the longest message. `task` (the current request) is never dropped.
+function fitMessages(msgs, task){
+  const max = CTX_TOKENS - REPLY_MIN - 60;
+  while (msgsTok(msgs) > max && msgs[1] !== task) msgs.splice(1, 1);
+  while (msgs[1] !== task && msgs[1].role === "assistant") msgs.splice(1, 1);
+  for (let i = 0; i < 12 && msgsTok(msgs) > max; i++) {
+    const big = msgs.slice(1).reduce((a, b) => estTok(b.content) > estTok(a.content) ? b : a);
+    // cut from the middle: the request is at the start, and instructions may be at the end
+    const keep = Math.floor(big.content.length * 0.4);
+    big.content = big.content.slice(0, keep) + "\n…(اختُصر)…\n" + big.content.slice(-keep);
+  }
+  return Math.min(REPLY_MAX, CTX_TOKENS - 60 - msgsTok(msgs));
+}
+
+// old turns only need the gist; a file attached three messages ago would fill the window by itself
+const shortTurn = m => ({ role: m.role, content: m.content.length > 700 ? m.content.slice(0, 700) + "\n…(اختُصر)" : m.content });
+
+// a request to change something, or one that points at "the file" / "the page"
+const EDIT_RE = /(^|[\s،.])[وف]?(عدّ?ل|غيّ?ر|[أا]ضف|احذف|كبّ?ر|صغّ?ر|سمّ?ي?|لوّ?ن|بدّ?ل|خلّ?ي?|حط|زيد|شيل)(ه|ها|لي|ي)?(?=[\s،.:]|$)|الملف|الصفحة|الصفحه/;
 
 async function runAgent(){
   const typed = $("input").value.trim();
@@ -1098,19 +1226,33 @@ async function runAgent(){
   const finalBox = document.createElement("div"); finalBox.className = "afinal";
   body.append(stepsBox, filesBox, live, finalBox);
 
-  const msgs = [{ role: "system", content: AGENT_SYS }, ...history.slice(-5)];
+  let task = { role: "user", content: text }, srcLabel = "";
+  const userSys = $("sysp").value.trim();
+  const system = AGENT_SYS + (userSys && userSys !== DEFAULT_SYS ? "\n\nتعليمات إضافية من المستخدم، التزم بها في FINAL:\n" + userSys : "");
+  const msgs = [{ role: "system", content: system }, ...history.slice(-5, -1).map(shortTurn), task];
   // "change the colour", "rename it", "add a title"... about the file just made: give the model that file
-  if (!att.hasFile && lastFile && /عدّ?ل|غيّ?ر|أضف|اضف|احذف|كبّ?ر|صغّ?ر|اسم|سمّ?|الملف|نفس|لون|زر|خط|عنوان/.test(typed)) {
+  if (!att.hasFile && lastFile && EDIT_RE.test(typed)) {
     const body = lastFile.content.slice(0, ATTACH_MAX);
-    msgs[msgs.length - 1] = { role: "user", content: text + "\n\nالملف الحالي: " + lastFile.name + "\n```\n" + body + "\n```" };
+    task.content = text + "\n\nالملف الحالي: " + lastFile.name + "\n```\n" + body + "\n```";
+  } else if (!att.hasFile && rag && $("ragOn").checked && rag.list().length) {
+    // look in the user's documents up front: small models often forget to call search_docs
+    try {
+      const c = await rag.buildContext(typed);
+      if (c.context) {
+        task.content = text + "\n\nمقاطع من مستندات المستخدم (اعتمد عليها إن كانت متعلقة بالسؤال):\n" + c.context;
+        srcLabel = "من: " + c.sources.join("، ");
+      }
+    } catch (e) { /* documents are optional: answer without them */ }
   }
-  let finalText = "", toolsUsed = 0, langRetried = false, fakeRetried = false;
+  let finalText = "", toolsUsed = 0, langRetried = false, fakeRetried = false, raw = "";
 
   try {
     for (let step = 0; step <= AGENT_MAX_STEPS && !agentStop; step++) {
       status("busy", undefined, step === 0 ? "planning…" : "step " + (step + 1) + "…");
       live.textContent = "…";
-      let raw = "";
+      raw = "";
+      let cut = false;
+      const maxTokens = fitMessages(msgs, task);
       const stream = await engine.chat.completions.create({
         messages: msgs,
         stream: true,
@@ -1118,12 +1260,13 @@ async function runAgent(){
         temperature: Math.min(parseFloat($("temp").value) || 0.3, 0.4),
         top_p: 0.9,
         repetition_penalty: 1.05,
-        max_tokens: 1200,
+        max_tokens: maxTokens,
         stop: ["OBSERVATION"],
         ...(modelId.startsWith("Qwen3") ? { extra_body: { enable_thinking: false } } : {})
       });
       for await (const chunk of stream) {
         const d = chunk.choices?.[0]?.delta?.content;
+        if (chunk.choices?.[0]?.finish_reason === "length") cut = true;
         if (d) { raw += d; live.textContent = clean(raw); scroll(); }
         const sp = chunk.usage?.extra?.decode_tokens_per_s;
         if (sp) status(undefined, undefined, sp.toFixed(1) + " tok/s");
@@ -1148,7 +1291,8 @@ async function runAgent(){
         addStep(stepsBox, toolsUsed, p, result);
         scroll();
         if (p.tool === "create_file" && !String(result).startsWith("Error")) {
-          finalText = "تم إنشاء الملف. اضغط «تنزيل» لحفظه، أو «نسخ» ثم الصقه في ملف جديد على GitHub.";
+          finalText = cut ? "⚠️ الملف أطول من قدرة النموذج، فانقطع قبل نهايته. اطلب صفحة أبسط أو قسّم الطلب." :
+            "تم إنشاء الملف. اضغط «تنزيل» لحفظه، أو «نسخ» ثم الصقه في ملف جديد على GitHub.";
           break;
         }
         msgs.push({ role: "assistant", content: p.raw.slice(0, 4000) });
@@ -1173,7 +1317,9 @@ async function runAgent(){
 
     live.remove();
     if (agentStop) {
-      finalBox.textContent = finalText || "أُوقف الوكيل.";
+      // keep whatever was already written instead of throwing it away
+      finalText ||= parseAgent(raw).text || "";
+      renderRich(finalBox, finalText || "أُوقف الوكيل.");
     } else {
       // code written straight into the answer (no create_file) still gets copy/download buttons
       const fence = finalText.match(/```([\w.-]*)[ \t]*\n([\s\S]*?)```/);
@@ -1183,17 +1329,19 @@ async function runAgent(){
           : (lang === "js" || lang === "javascript") ? "js" : lang === "css" ? "css" : "txt";
         fileCard(filesBox, (ext === "html" ? "index" : "code") + "." + ext, fence[2].trim());
       }
-      finalBox.textContent = finalText || (toolsUsed ? "انتهت الخطوات." : "(لا يوجد رد)");
+      finalText ||= toolsUsed ? "انتهت الخطوات." : "(لا يوجد رد)";
+      renderRich(finalBox, finalText);
     }
-    foot.textContent = toolsUsed ? toolsUsed + " أداة مستعملة" : "بدون أدوات";
+    foot.textContent = [srcLabel, toolsUsed ? toolsUsed + " أداة مستعملة" : "بدون أدوات"].filter(Boolean).join(" · ");
     const made = (turnFiles || []).map(f => f.name);
     const histText = made.length ? "(أنشأتُ الملف " + made.join("، ") + " باستعمال create_file)" : finalText.slice(0, 1500);
-    if (histText) history.push({ role: "assistant", content: histText });
-    logAdd({ role: "agent", text: finalBox.textContent, files: turnFiles || [], foot: foot.textContent });
+    history.push({ role: "assistant", content: histText || "(أُوقف الرد)" });
+    logAdd({ role: "agent", text: finalText || "أُوقف الوكيل.", files: turnFiles || [], foot: foot.textContent });
   } catch (err) {
     live.remove();
-    finalBox.textContent = finalText || "";
-    foot.textContent = "توقف: " + (err.message || err);
+    renderRich(finalBox, finalText || parseAgent(raw).text || "");
+    foot.textContent = "توقف: " + explainError(err);
+    if (history.at(-1)?.role === "user") history.pop();   // an unanswered question would confuse the next turn
   } finally {
     turnFiles = null;
     generating = false;
@@ -1237,17 +1385,22 @@ function sheet(open){
   $("sheet").classList.toggle("on", open);
 }
 $("gear").addEventListener("click", () => { renderLib(); sheet(true); });
+// saved as you type, so closing the sheet by tapping outside it doesn't lose anything
+$("sysp").addEventListener("input", e => store.set("sysp_v3", e.target.value));
 $("scrim").addEventListener("click", () => sheet(false));
-$("closeSheet").addEventListener("click", () => {
-  store.set("sysp_v3", $("sysp").value);
-  store.set("temp2", $("temp").value);
-  sheet(false);
-});
+$("closeSheet").addEventListener("click", () => sheet(false));
 $("temp").addEventListener("input", e => {
   $("tempVal").textContent = (+e.target.value).toFixed(2);
+  store.set("temp2", e.target.value);
+});
+$("switchModel").addEventListener("click", () => {
+  // a reload frees the GPU memory; the flag stops the saved model from opening by itself again
+  try { sessionStorage.setItem("pickModel", "1"); } catch (e) {}
+  location.reload();
 });
 $("clearChat").addEventListener("click", () => {
-  history = [];
+  if (generating) { alert("استنى الرد يخلص أو أوقفه أول."); return; }
+  history = []; lastFile = null;
   try { localStorage.removeItem(LOG_KEY); localStorage.removeItem(HIST_KEY); } catch (e) {}
   $("thread").innerHTML = '<div class="empty" id="empty">تم مسح المحادثة.</div>';
   sheet(false);
@@ -1255,22 +1408,29 @@ $("clearChat").addEventListener("click", () => {
 /* ---------- auto-load if the model is already on the device ---------- */
 (async () => {
   try {
-    if (await webllm.hasModelInCache(modelId)) {
+    let picking = false;
+    try { picking = sessionStorage.getItem("pickModel") === "1"; sessionStorage.removeItem("pickModel"); } catch (e) {}
+    if (!picking && await webllm.hasModelInCache(await resolveModel(modelId))) {
       $("loadBtn").textContent = "تشغيل النموذج المحفوظ";
       $("loadBtn").click();
+      return;
+    }
+    // mark the models that are already downloaded
+    for (const el of document.querySelectorAll(".opt")) {
+      if (!await webllm.hasModelInCache(await resolveModel(el.dataset.model))) continue;
+      const tag = document.createElement("span");
+      tag.className = "saved"; tag.textContent = "محفوظ";
+      el.querySelector(".mname").appendChild(tag);
     }
   } catch (e) { /* not cached, or API unavailable — show the normal screen */ }
 })();
 
 $("wipeModel").addEventListener("click", async () => {
+  if (!confirm("حذف كل النماذج؟ بدك تنزّلها من جديد لترجع تستعملها.")) return;
   try {
-    const keys = await caches.keys();
+    // only the model caches: the app's own offline copy, documents and chats stay
+    const keys = (await caches.keys()).filter(k => k.startsWith("webllm/"));
     await Promise.all(keys.map(k => caches.delete(k)));
-    if (indexedDB.databases) {
-      const dbs = await indexedDB.databases();
-      // keep "rag-db" — that's the user's own documents, not the model
-      dbs.forEach(d => d.name && d.name !== "rag-db" && indexedDB.deleteDatabase(d.name));
-    }
   } catch (e) {}
   location.reload();
 });
